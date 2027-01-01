@@ -1,0 +1,25 @@
+name: Publish Android APK Release
+on:
+  push:
+    tags:
+      - 'wework-mobile-v*'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME:-wework-mobile-v1.0.0}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/wework-client-v1.0-android.apk --clobber
+          else
+            gh release create "$TAG" dist/wework-client-v1.0-android.apk \
+              --title "We-Work Mobile v1.0.0 (Android APK)" \
+              --notes "We-Work Android 原生應用程式（支援 Google / GitHub 登入自動返 App、Reels、雲端硬碟）。官網下載：https://we-work.wtechhk.com/#/downloads"
+          fi
