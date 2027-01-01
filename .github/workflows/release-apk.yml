@@ -1,4 +1,4 @@
-name: Publish Android APK Release
+name: Publish Mobile Releases (Android APK & iOS IPA)
 on:
   push:
     tags:
@@ -16,10 +16,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${GITHUB_REF_NAME:-wework-mobile-v1.0.0}"
+          TITLE="We-Work Mobile v1.0.0 (Android APK & iOS Unsigned IPA)"
+          NOTES="We-Work 原生手機應用程式（支援 Google / GitHub 登入自動返 App、Reels、雲端硬碟、即時聊天）。
+- Android: wework-client-v1.0-android.apk（直接安裝）
+- iOS: wework-v1.0-ios-unsigned.ipa（未簽名，請用 AltStore / SideStore / Sideloadly 或自簽證書安裝）
+官網下載：https://we-work.wtechhk.com/#/downloads"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/wework-client-v1.0-android.apk --clobber
+            gh release upload "$TAG" dist/wework-client-v1.0-android.apk dist/wework-v1.0-ios-unsigned.ipa --clobber
+            gh release edit "$TAG" --title "$TITLE" --notes "$NOTES"
           else
-            gh release create "$TAG" dist/wework-client-v1.0-android.apk \
-              --title "We-Work Mobile v1.0.0 (Android APK)" \
-              --notes "We-Work Android 原生應用程式（支援 Google / GitHub 登入自動返 App、Reels、雲端硬碟）。官網下載：https://we-work.wtechhk.com/#/downloads"
+            gh release create "$TAG" dist/wework-client-v1.0-android.apk dist/wework-v1.0-ios-unsigned.ipa \
+              --title "$TITLE" \
+              --notes "$NOTES"
           fi
